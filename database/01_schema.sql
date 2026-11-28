@@ -1,0 +1,16 @@
+CREATE DATABASE IF NOT EXISTS booking_engine;
+USE booking_engine;
+CREATE TABLE cities(id INT PRIMARY KEY, name VARCHAR(100) NOT NULL UNIQUE) ENGINE=InnoDB;
+CREATE TABLE theatres(id INT PRIMARY KEY, city_id INT NOT NULL, name VARCHAR(100) NOT NULL, address VARCHAR(200) NOT NULL, FOREIGN KEY(city_id) REFERENCES cities(id)) ENGINE=InnoDB;
+CREATE TABLE screens(id INT PRIMARY KEY, theatre_id INT NOT NULL, name VARCHAR(50) NOT NULL, UNIQUE(theatre_id,name), FOREIGN KEY(theatre_id) REFERENCES theatres(id)) ENGINE=InnoDB;
+CREATE TABLE seat_categories(id INT PRIMARY KEY, name VARCHAR(50) NOT NULL UNIQUE) ENGINE=InnoDB;
+CREATE TABLE seats(id INT PRIMARY KEY, screen_id INT NOT NULL, category_id INT NOT NULL, seat_number VARCHAR(10) NOT NULL, UNIQUE(screen_id,seat_number), FOREIGN KEY(screen_id) REFERENCES screens(id), FOREIGN KEY(category_id) REFERENCES seat_categories(id)) ENGINE=InnoDB;
+CREATE TABLE languages(id INT PRIMARY KEY, name VARCHAR(50) NOT NULL UNIQUE) ENGINE=InnoDB;
+CREATE TABLE movies(id INT PRIMARY KEY, title VARCHAR(150) NOT NULL, duration_minutes INT NOT NULL CHECK(duration_minutes>0)) ENGINE=InnoDB;
+CREATE TABLE shows(id INT PRIMARY KEY, screen_id INT NOT NULL, movie_id INT NOT NULL, language_id INT NOT NULL, starts_at DATETIME NOT NULL, UNIQUE(screen_id,starts_at), FOREIGN KEY(screen_id) REFERENCES screens(id), FOREIGN KEY(movie_id) REFERENCES movies(id), FOREIGN KEY(language_id) REFERENCES languages(id)) ENGINE=InnoDB;
+CREATE TABLE users(id INT PRIMARY KEY, name VARCHAR(100) NOT NULL, email VARCHAR(200) NOT NULL UNIQUE) ENGINE=InnoDB;
+CREATE TABLE bookings(id BIGINT PRIMARY KEY AUTO_INCREMENT, user_id INT NOT NULL, status ENUM('HELD','CONFIRMED','EXPIRED','CANCELLED') NOT NULL, expires_at DATETIME(6) NOT NULL, INDEX(status,expires_at), FOREIGN KEY(user_id) REFERENCES users(id)) ENGINE=InnoDB;
+CREATE TABLE show_seats(show_id INT NOT NULL, seat_id INT NOT NULL, price DECIMAL(10,2) NOT NULL CHECK(price>=0), booking_id BIGINT NULL, PRIMARY KEY(show_id,seat_id), FOREIGN KEY(show_id) REFERENCES shows(id), FOREIGN KEY(seat_id) REFERENCES seats(id), FOREIGN KEY(booking_id) REFERENCES bookings(id)) ENGINE=InnoDB;
+CREATE TABLE booking_items(booking_id BIGINT NOT NULL, show_id INT NOT NULL, seat_id INT NOT NULL, agreed_price DECIMAL(10,2) NOT NULL CHECK(agreed_price>=0), PRIMARY KEY(booking_id,show_id,seat_id), FOREIGN KEY(booking_id) REFERENCES bookings(id), FOREIGN KEY(show_id,seat_id) REFERENCES show_seats(show_id,seat_id)) ENGINE=InnoDB;
+CREATE TABLE payments(id BIGINT PRIMARY KEY AUTO_INCREMENT, booking_id BIGINT NOT NULL, provider VARCHAR(40) NOT NULL, provider_payment_id VARCHAR(150) NOT NULL, amount DECIMAL(10,2) NOT NULL CHECK(amount>=0), status ENUM('PENDING','SUCCEEDED','FAILED','REFUND_REQUIRED','REFUNDED') NOT NULL, UNIQUE(provider,provider_payment_id), FOREIGN KEY(booking_id) REFERENCES bookings(id)) ENGINE=InnoDB;
+CREATE TABLE payment_events(provider VARCHAR(40) NOT NULL, event_id VARCHAR(150) NOT NULL, received_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), payload JSON NOT NULL, PRIMARY KEY(provider,event_id)) ENGINE=InnoDB;

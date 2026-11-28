@@ -1,0 +1,16 @@
+USE booking_engine;
+INSERT INTO cities VALUES(1,'Varanasi');
+INSERT INTO theatres VALUES(1,1,'Demo Cinema','Demo Road');
+INSERT INTO screens VALUES(1,1,'Screen 1'),(2,1,'Screen 2');
+INSERT INTO seat_categories VALUES(1,'Regular'),(2,'Premium');
+INSERT INTO seats VALUES(1,1,1,'A1'),(2,1,1,'A2'),(3,2,2,'B1');
+INSERT INTO languages VALUES(1,'English'),(2,'Hindi');
+INSERT INTO movies VALUES(1,'Interstellar',169),(2,'Demo Movie',120);
+INSERT INTO shows VALUES(1001,1,1,1,'2026-12-01 10:00:00'),(1002,1,1,1,'2026-12-01 14:00:00'),(1003,2,2,2,'2026-12-01 11:00:00');
+INSERT INTO users VALUES(1,'Rick','rick@example.com'),(2,'Maggie','maggie@example.com');
+INSERT INTO show_seats(show_id,seat_id,price) SELECT sh.id,s.id,CASE WHEN s.category_id=2 THEN 350 ELSE 250 END FROM shows sh JOIN seats s ON s.screen_id=sh.screen_id;
+INSERT INTO bookings(id,user_id,status,expires_at) VALUES(1,1,'CONFIRMED','2026-11-28 10:05:00');
+INSERT INTO booking_items VALUES(1,1001,2,250);
+UPDATE show_seats SET booking_id=1 WHERE show_id=1001 AND seat_id=2;
+INSERT INTO payments VALUES(1,1,'demo','pay_1',250,'SUCCEEDED');
+INSERT INTO payment_events(provider,event_id,payload) VALUES('demo','evt_1',JSON_OBJECT('payment_id','pay_1'));
