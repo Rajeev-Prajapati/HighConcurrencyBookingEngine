@@ -1,0 +1,2 @@
+# High-Concurrency Booking Engine
+MySQL 8.4 / InnoDB. Run database scripts in numerical order on a fresh database. Sample show date: 2026-12-01. Store show times in theatre-local time (India only for this demo); booking deadlines in UTC. The concurrency script demonstrates one seat only; expiry, payment confirmation and multi-seat operations require the documented transaction protocol. No production load test has been run.
